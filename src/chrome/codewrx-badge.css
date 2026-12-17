@@ -1,0 +1,70 @@
+/* The codewrx badge: a small pill fixed at the bottom left, above the page, clear of the device's safe areas.
+   It carries its own colours so it reads on any Home design: dark on a light page, light on a dark one. */
+.codewrx-badge {
+  --codewrx-badge-text: #ffffff;
+  --codewrx-badge-background: #15131c;
+  --codewrx-badge-border: rgba(255, 255, 255, 0.16);
+  --codewrx-badge-mark: #b46bff;
+  --codewrx-badge-gap: 12px;
+  /* On narrow screens the badge rises above the line a Home page usually centres at its foot. */
+  --codewrx-badge-lift: 0px;
+
+  position: fixed;
+  left: calc(env(safe-area-inset-left, 0px) + var(--codewrx-badge-gap));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--codewrx-badge-gap) + var(--codewrx-badge-lift));
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--codewrx-badge-border);
+  border-radius: 999px;
+  color: var(--codewrx-badge-text);
+  background: var(--codewrx-badge-background);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  font: 600 13px/1 system-ui, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--codewrx-badge-mark);
+    transform: rotate(45deg);
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  /* The outline takes the pill's own background colour, so it shows against the page in both schemes. */
+  &:focus-visible {
+    outline: 3px solid var(--codewrx-badge-background);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    --codewrx-badge-text: #15131c;
+    --codewrx-badge-background: #f5f3fa;
+    --codewrx-badge-border: rgba(0, 0, 0, 0.12);
+    --codewrx-badge-mark: #8a2be2;
+  }
+
+  @media (max-width: 640px) {
+    --codewrx-badge-lift: 64px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

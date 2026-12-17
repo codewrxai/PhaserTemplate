@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "gameId": null,
+  "supabaseRef": null,
+  "supabaseUrl": null,
+  "publishableKey": null,
+  "gameServerUrl": null,
+  "services": [],
+  "kitVersion": null
+}

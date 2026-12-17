@@ -1,0 +1,82 @@
+.overlay, #overlay, #my-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  z-index: 1002;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: transparent;
+  will-change: auto; /* Optimizes for potential UI animations in React overlay */
+}
+
+/* The starter's pause and ping panel, top left. The overlay itself lets pointer events through to the canvas; the panel takes them. */
+.overlay-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.overlay-button {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(90, 209, 179, 0.6);
+  color: #eafff8;
+  background-color: rgba(18, 23, 33, 0.78);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.overlay-button:hover:not(:disabled) {
+  border-color: #5AD1B3;
+  background-color: rgba(18, 23, 33, 0.92);
+}
+
+.overlay-button:focus-visible {
+  outline: 2px solid #5AD1B3;
+  outline-offset: 2px;
+}
+
+.overlay-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.overlay-answer {
+  color: #eafff8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-answer-failed {
+  color: #ffb4a8;
+}
+
+/* The game's score, top right. Updated only when the game posts `game:score`. */
+.overlay-score {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: #eafff8;
+  background-color: rgba(18, 23, 33, 0.78);
+  border: 1px solid rgba(90, 209, 179, 0.6);
+}
+
+.overlay-score-value {
+  font-weight: 700;
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
+}

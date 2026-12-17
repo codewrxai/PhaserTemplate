@@ -1,0 +1,52 @@
+{
+  "name": "phaser-template",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:dev": "vite build --mode development",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "start-server": "npm run build && npm run preview",
+    "build:server": "vite build --config vite.server.config.ts",
+    "game-server": "npm run build:server && node scripts/start-game-server.mjs"
+  },
+  "dependencies": {
+    "@codewrx/discord-game-client": "^2.0.2",
+    "@colyseus/sdk": "^0.18.10",
+    "@phaserjs-toolkit/next": "^2.0.2",
+    "phaser": "^4.3.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-router-dom": "^7.15.0"
+  },
+  "overrides": {
+    "rolldown": "1.2.11",
+    "@emnapi/core": "2.0.0-alpha.5",
+    "@emnapi/runtime": "2.0.0-alpha.5",
+    "@emnapi/wasi-threads": "2.1.0",
+    "@napi-rs/wasm-runtime": "1.2.4",
+    "@tybys/wasm-util": "0.10.4"
+  },
+  "devDependencies": {
+    "@codewrx/discord-game-server": "2.0.2",
+    "@codewrx/kie-image-mcp": "^2.0.2",
+    "@eslint/js": "^10.0.1",
+    "@rolldown/binding-wasm32-wasi": "1.2.11",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "esbuild": "^0.28.0",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.58.2",
+    "vite": "8.3.1"
+  }
+}

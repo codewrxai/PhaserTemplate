@@ -1,0 +1,8 @@
+/* `min-width: 100vw` is the viewport INCLUDING the scrollbar gutter, so it forces
+   horizontal overflow on any page that scrolls vertically. Use 100% — the parent
+   is already viewport-wide. */
+.app {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+}
