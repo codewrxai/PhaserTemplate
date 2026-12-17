@@ -37,7 +37,7 @@ development, `/play?mode=<GameMode>` starts any registered game mode.
 | `src/phaser/classes/PlayerMover.ts` | The sample's `ScriptComponent`: moves the player from the arrow keys or WASD |
 | `src/phaser/classes/NetworkGameMode.ts`, `NetworkPlayer.ts`, `NetworkSampleConfig.ts`, `NetworkArena.ts` | The networked sample: a Shared (Host / Client, or dedicated) session with one player per tab, in a walled arena |
 | `server/dedicated-session.ts`, `vite.server.config.ts` | The dedicated server's session module (`npm run build:server` → `dist-server/dedicated-session.js`) |
-| `scripts/start-game-server.mjs` | `npm run game-server`: the local Discord Game Server with a test sign-in and the on-demand `phaser-sample` dedicated scene |
+| `scripts/start-game-server.mjs` | `npm run game-server`: the local Discord Game Server with local test sessions and the on-demand `phaser-sample` dedicated scene |
 | `public/maps/sample-arena.json`, `arena-walls.png` | The networked sample's arena: a Tiled map (75 × 50 tiles of 32 px) with a `walls` layer, read by the browser and the server |
 | `src/phaser/globals.ts` | `GameManager`: `EventBus` (the toolkit's bus), `GlobalState`, `NavigateTo`, `PostProgressStatus`, `DebugState` (development) |
 | `@phaserjs-toolkit/next` | `SceneManager`, `SceneController`, `ScriptComponent` (`/scenemanager`), `ToolkitScene` (`/toolkitscene`), the bus and the message contract (`/messaging`) |
@@ -152,6 +152,24 @@ and each player collects its own gems for a networked score. F8 shows the networ
 first URL and `&net=client` to the second to try Host / Client. If the dev server runs on another port, start the
 server with `PLAY_ORIGIN=http://localhost:<port> npm run game-server`. The players walk in an arena
 (`public/maps/sample-arena.json`) whose walls stop them.
+
+### CODEWRX_API_KEY
+
+`npm run game-server` needs `@codewrx/discord-game-server` 3.0.0 or later. Its two tabs sign in with local test
+sessions: the server signs their tokens with a key it makes at start and keeps in memory, so they play with no Discord
+application, codewrx key or Game Backend. The server refuses these settings under `NODE_ENV=production`.
+
+A key is needed only to also admit real players signed in through your Game Backend. Make one in the codewrx App
+Builder (**Settings ▸ API Keys**) and pass it from the shell:
+
+```bash
+CODEWRX_API_KEY=cwx_… npm run game-server
+```
+
+`CODEWRX_API_KEY` is a server variable, read only by the Node script `scripts/start-game-server.mjs`. It is a secret:
+never make it a `VITE_` variable, never put it in `src/`, and never commit it.
+The page never sees it. Set `CODEWRX_APP_URL` as well to check the key with another App Builder than
+`https://codewrx.ai`, such as a local one.
 
 ### Dedicated server
 
