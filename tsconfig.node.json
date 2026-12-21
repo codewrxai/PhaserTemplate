@@ -27,5 +27,5 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vite.server.config.ts", "gzip-encoding.ts", "vite-lowercase-output.ts", "vite-engine-chunk-guard.ts"]
+  "include": ["vite.config.ts", "server/vite.server.config.ts", "gzip-encoding.ts", "vite-lowercase-output.ts", "vite-engine-chunk-guard.ts"]
 }

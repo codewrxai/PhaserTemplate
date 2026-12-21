@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "kie-image": {
+      "command": "node_modules/.bin/kie-image-mcp",
+      "args": ["image"]
+    },
+    "kie-video": {
+      "command": "node_modules/.bin/kie-image-mcp",
+      "args": ["video"]
+    },
+    "kie-google": {
+      "command": "node_modules/.bin/kie-image-mcp",
+      "args": ["google"]
+    },
+    "kie-sound": {
+      "command": "node_modules/.bin/kie-image-mcp",
+      "args": ["sound"]
+    }
+  }
+}

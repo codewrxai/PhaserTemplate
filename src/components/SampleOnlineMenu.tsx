@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { GameClient, GameClientResult, PlayerIdentity, SaveSlot } from '@codewrx/discord-game-client';
+import type {
+  BackendServiceName,
+  BackendServiceState,
+  BoardView,
+  GameClient,
+  GameClientResult,
+  PlayerIdentity,
+  SaveSlot,
+  ScoreEntry,
+} from '@codewrx/discord-game-client';
 import { leaderboards } from '@codewrx/discord-game-client/leaderboards';
 import { multiplayer } from '@codewrx/discord-game-client/multiplayer';
 import { saves } from '@codewrx/discord-game-client/saves';
@@ -21,11 +30,45 @@ const SAMPLE_ROOM_NAME = 'phaser-template-sample';
 /** The score the sample posts: a lap time in milliseconds. */
 const SAMPLE_SCORE = 61_250;
 
+/** How many of the board's top scores the menu lists after a post. */
+const TOP_SCORE_COUNT = 3;
+
+/** The services only a Game Backend gives: the menu shows their buttons only while they are ready. */
+const GAME_BACKEND_SERVICES: readonly BackendServiceName[] = ['saves', 'shop', 'multiplayer'];
+
+/** What the menu says under its title while the game has none of the Game Backend's services. */
+const OUT_OF_THE_BOX_TEXT = 'Sign-in and a leaderboard work out of the box. Add a Game Backend for saves, a shop and multiplayer.';
+
+/** What the status line says before the first action while nobody is signed in. */
+const SIGNED_OUT_IDLE_TEXT = 'Sign in to try the online services.';
+
+/** The ready services before `client.services()` has answered: none. */
+const NO_READY_SERVICES: ReadonlySet<BackendServiceName> = new Set<BackendServiceName>();
+
+/** A board's top scores, as the menu lists them after a post. */
+interface TopScoresView {
+  /** The board's name to show. */
+  boardName: string;
+  /** The best scores, first place first. */
+  entries: ScoreEntry[];
+}
+
+/** What posting the sample score answers. */
+interface SampleScoreOutcome {
+  /** The sentence to show. */
+  sentence: string;
+  /** The board's top scores after the post, or `null` when the score was not posted or the list could not be read. */
+  topScores: TopScoresView | null;
+}
+
 /**
  * A sample online menu over the game: sign in with Discord, save, post a score, buy a test item and join a room, all
  * through the Discord Game Client. Joining opens the networked sample (`NetworkGameMode`), which takes the game server's
  * address and the player's token from the client. React state changes only on a click or a client event — there is
- * no frame loop. Lazy-loaded by `app.tsx` only when the project has a Game Backend; replace it with the game's own menu.
+ * no frame loop. Lazy-loaded by `app.tsx` when the game has a client; replace it with the game's own menu.
+ *
+ * Sign-in and scores work out of the box, through CODEWRX Player Services. The save, shop and room buttons show only
+ * while the Game Backend service behind each one is ready.
  */
 export default function SampleOnlineMenu() {
   return gameClient === null ? null : <OnlineMenuPanel client={gameClient} />;
@@ -38,12 +81,17 @@ interface OnlineMenuPanelProps {
 }
 
 /**
- * The menu's panel: the player line, one button per online service and the last action's sentence.
+ * The menu's panel: the player line, one button per online service that is ready, the last action's sentence and the
+ * top scores after a post.
  * @param props The panel's props.
  */
 function OnlineMenuPanel({ client }: OnlineMenuPanelProps) {
   const [player, setPlayer] = useState<PlayerIdentity | null>(client.player);
-  const [statusText, setStatusText] = useState<string>('Sign in to try the online services.');
+  const [readyServices, setReadyServices] = useState<ReadonlySet<BackendServiceName>>(NO_READY_SERVICES);
+  const [hasServicesAnswer, setHasServicesAnswer] = useState<boolean>(false);
+  const [topScores, setTopScores] = useState<TopScoresView | null>(null);
+  // The last action's sentence; `null` until the first action, while the line greets the player instead.
+  const [statusText, setStatusText] = useState<string | null>(null);
   const [isBusy, setBusy] = useState<boolean>(false);
   const [isOpen, setOpen] = useState<boolean>(true);
   const { navigate } = useUnifiedNavigation();
@@ -62,12 +110,30 @@ function OnlineMenuPanel({ client }: OnlineMenuPanelProps) {
   };
 
   useEffect(() => {
-    const stopSignedIn = client.on('signedIn', (event) => setPlayer(event.player));
-    const stopSignedOut = client.on('signedOut', () => setPlayer(null));
-    void signIn(client).current().then((answer) => {
-      if (answer.status === 'ok') setPlayer(answer.value);
+    let isMounted = true;
+
+    /** Reads which services are ready. It runs when the menu mounts and again after a sign-in; nothing polls. */
+    const readReadyServices = async (): Promise<void> => {
+      const answer = await client.services();
+      if (!isMounted) return;
+      if (answer.status === 'ok') setReadyServices(readyServiceNames(answer.value));
+      setHasServicesAnswer(true);
+    };
+
+    const stopSignedIn = client.on('signedIn', (event) => {
+      setPlayer(event.player);
+      void readReadyServices();
     });
+    const stopSignedOut = client.on('signedOut', () => {
+      setPlayer(null);
+      setTopScores(null);
+    });
+    void signIn(client).current().then((answer) => {
+      if (isMounted && answer.status === 'ok') setPlayer(answer.value);
+    });
+    void readReadyServices();
     return () => {
+      isMounted = false;
       stopSignedIn();
       stopSignedOut();
     };
@@ -83,6 +149,20 @@ function OnlineMenuPanel({ client }: OnlineMenuPanelProps) {
     setStatusText(await action());
     setBusy(false);
   };
+
+  /**
+   * Posts the sample score, then lists the board's top scores under the buttons.
+   * @returns The sentence to show.
+   */
+  const postScoreAndListTop = async (): Promise<string> => {
+    const outcome: SampleScoreOutcome = await postSampleScore(client);
+    setTopScores(outcome.topScores);
+    return outcome.sentence;
+  };
+
+  const hasGameBackendService: boolean = GAME_BACKEND_SERVICES.some((serviceName) => readyServices.has(serviceName));
+  // The out-of-the-box sentence waits for the first answer, so a game with a Game Backend never flashes it.
+  const isOutOfTheBox: boolean = hasServicesAnswer && !hasGameBackendService;
 
   if (!isOpen) {
     return (
@@ -100,6 +180,7 @@ function OnlineMenuPanel({ client }: OnlineMenuPanelProps) {
           ×
         </button>
       </header>
+      {isOutOfTheBox && <p style={styles.outOfTheBoxLine}>{OUT_OF_THE_BOX_TEXT}</p>}
       <p style={styles.playerLine}>{player === null ? 'Not signed in' : `Signed in as ${player.displayName}`}</p>
       {player === null ? (
         <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => signInWithDiscord(client))}>
@@ -107,26 +188,80 @@ function OnlineMenuPanel({ client }: OnlineMenuPanelProps) {
         </button>
       ) : (
         <div style={styles.buttonGrid}>
-          <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => saveSampleGame(client))}>
-            Save
-          </button>
-          <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => postSampleScore(client))}>
+          {readyServices.has('saves') && (
+            <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => saveSampleGame(client))}>
+              Save
+            </button>
+          )}
+          <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(postScoreAndListTop)}>
             Post a score
           </button>
-          <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => buyTestItem(client))}>
-            Buy a test item
-          </button>
-          <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(joinSampleRoom)}>
-            Join a room
-          </button>
+          {readyServices.has('shop') && (
+            <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(() => buyTestItem(client))}>
+              Buy a test item
+            </button>
+          )}
+          {readyServices.has('multiplayer') && (
+            <button type="button" style={styles.button} disabled={isBusy} onClick={() => void runAction(joinSampleRoom)}>
+              Join a room
+            </button>
+          )}
           <button type="button" style={styles.secondaryButton} disabled={isBusy} onClick={() => void runAction(() => signOutPlayer(client))}>
             Sign out
           </button>
         </div>
       )}
-      <p style={styles.statusLine} role="status">{statusText}</p>
+      <p style={styles.statusLine} role="status">{statusText ?? idleStatusText(player)}</p>
+      {topScores !== null && <TopScoresList topScores={topScores} />}
     </aside>
   );
+}
+
+/** Props of the top scores list. */
+interface TopScoresListProps {
+  /** The board's name and its best scores. */
+  topScores: TopScoresView;
+}
+
+/**
+ * The board's best scores, first place first, as the menu lists them after a post.
+ * @param props The list's props.
+ */
+function TopScoresList({ topScores }: TopScoresListProps) {
+  return (
+    <section style={styles.topScores} aria-label={`Top scores of ${topScores.boardName}`}>
+      <strong style={styles.topScoresTitle}>Top scores · {topScores.boardName}</strong>
+      <ol style={styles.topScoresList}>
+        {topScores.entries.map((entry) => (
+          <li key={entry.playerId} style={styles.topScoreRow}>
+            <span style={styles.topScoreName}>
+              {entry.rank}. {entry.displayName}
+            </span>
+            <span>{entry.score.toLocaleString()}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/**
+ * Words the status line before the first action, so a player who comes back from Discord signed in is greeted.
+ * @param player The signed-in player, or `null`.
+ * @returns The sentence to show.
+ */
+function idleStatusText(player: PlayerIdentity | null): string {
+  return player === null ? SIGNED_OUT_IDLE_TEXT : `Welcome, ${player.displayName}.`;
+}
+
+/**
+ * Picks the services that can work right now.
+ * @param serviceStates Every service's state, as `client.services()` answers it.
+ * @returns The names of the services whose state is `ready`.
+ */
+function readyServiceNames(serviceStates: Record<BackendServiceName, BackendServiceState>): ReadonlySet<BackendServiceName> {
+  const serviceNames = Object.keys(serviceStates) as BackendServiceName[];
+  return new Set<BackendServiceName>(serviceNames.filter((serviceName) => serviceStates[serviceName] === 'ready'));
 }
 
 /**
@@ -164,19 +299,35 @@ async function saveSampleGame(client: GameClient): Promise<string> {
 }
 
 /**
- * Posts the sample lap time to the game's first Casual board.
+ * Posts the sample lap time to the game's first Casual board, then reads the board's top scores.
  * @param client The game's client.
- * @returns The sentence to show.
+ * @returns The sentence to show, and the top scores when the score was posted.
  */
-async function postSampleScore(client: GameClient): Promise<string> {
+async function postSampleScore(client: GameClient): Promise<SampleScoreOutcome> {
   const boards = await leaderboards(client).listBoards();
-  if (boards.status !== 'ok') return boards.message;
+  if (boards.status !== 'ok') return { sentence: boards.message, topScores: null };
   const casualBoard = boards.value.find((board) => board.kind === 'casual');
-  if (casualBoard === undefined) return 'The game has no Casual board yet — add one in the App Builder.';
+  if (casualBoard === undefined) {
+    return { sentence: 'The game has no Casual board yet — add one in the App Builder.', topScores: null };
+  }
   const answer = await leaderboards(client).post(casualBoard.boardId, SAMPLE_SCORE);
-  if (answer.status !== 'ok') return answer.message;
-  if (answer.value.queued) return `Score kept on this device; it is sent to ${casualBoard.name} once online.`;
-  return `Score posted to ${casualBoard.name}${answer.value.rank === null ? '' : ` — rank ${answer.value.rank}`}.`;
+  if (answer.status !== 'ok') return { sentence: answer.message, topScores: null };
+  if (answer.value.queued) {
+    return { sentence: `Score kept on this device; it is sent to ${casualBoard.name} once online.`, topScores: null };
+  }
+  const rankText: string = answer.value.rank === null ? '' : ` — rank ${answer.value.rank}`;
+  return { sentence: `Score posted to ${casualBoard.name}${rankText}.`, topScores: await readTopScores(client, casualBoard) };
+}
+
+/**
+ * Reads a board's best scores for the menu's list.
+ * @param client The game's client.
+ * @param board The board to read.
+ * @returns The board's name and its top scores, or `null` when the list could not be read.
+ */
+async function readTopScores(client: GameClient, board: BoardView): Promise<TopScoresView | null> {
+  const answer = await leaderboards(client).top(board.boardId, { limit: TOP_SCORE_COUNT });
+  return answer.status === 'ok' ? { boardName: board.name, entries: answer.value } : null;
 }
 
 /**
@@ -212,6 +363,14 @@ const styles: Record<string, CSSProperties> = {
   },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   closeButton: { border: 0, background: 'transparent', color: 'inherit', fontSize: 18, lineHeight: 1, cursor: 'pointer' },
+  outOfTheBoxLine: {
+    margin: '0 0 10px',
+    padding: '8px 10px',
+    borderRadius: 8,
+    background: 'rgba(88, 101, 242, 0.2)',
+    fontSize: 12,
+    fontWeight: 400,
+  },
   playerLine: { margin: '0 0 10px', opacity: 0.8 },
   buttonGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 },
   button: {
@@ -236,6 +395,11 @@ const styles: Record<string, CSSProperties> = {
     cursor: 'pointer',
   },
   statusLine: { margin: '10px 0 0', minHeight: 18, fontSize: 12, opacity: 0.85 },
+  topScores: { marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(255, 255, 255, 0.16)', fontSize: 12 },
+  topScoresTitle: { display: 'block', marginBottom: 6 },
+  topScoresList: { display: 'grid', gap: 4, margin: 0, padding: 0, listStyle: 'none' },
+  topScoreRow: { display: 'flex', justifyContent: 'space-between', gap: 12, fontVariantNumeric: 'tabular-nums' },
+  topScoreName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   reopenButton: {
     position: 'fixed',
     top: 'calc(env(safe-area-inset-top, 0px) + 12px)',

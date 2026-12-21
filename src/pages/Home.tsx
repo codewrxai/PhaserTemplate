@@ -7,8 +7,12 @@ function Home() {
   const { navigate } = useUnifiedNavigation();
 
   /** Starts the sample game with the default game mode. */
-  const handleSampleGame = (): void => {
+  const handleDefaultButtonClick = (): void => {
     navigate('/play', { gameMode: 'DefaultGameMode' });
+  };
+  /** Starts sample game in the "Under Construction" state. */
+  const handleStarterButtonClick = (): void => {
+    navigate('/play', { gameMode: 'UnderConstruction' });
   };
 
   return (
@@ -19,9 +23,7 @@ function Home() {
         </a>
       </main>
       <section className="splash-demo" aria-label="Sample game">
-        <button type="button" className="splash-demo-button" onClick={handleSampleGame}>
-          Play the sample game
-        </button>
+        <button type="button" className="splash-demo-button" onClick={handleStarterButtonClick}>Under Construction</button>
       </section>
     </div>
   )

@@ -1,0 +1,237 @@
+/* The default CODEWRX sign-in: a Discord button fixed at the bottom right that becomes the player's chip, with a small
+   menu that opens above it. Like the codewrx badge (bottom left) it carries its own colours, so it reads on any Home
+   design. All motion is CSS on opacity and transform; nothing runs per frame. */
+.player-sign-in {
+  --player-sign-in-text: #ffffff;
+  --player-sign-in-muted: rgba(255, 255, 255, 0.64);
+  --player-sign-in-surface: #15131c;
+  --player-sign-in-border: rgba(255, 255, 255, 0.16);
+  --player-sign-in-discord: #5865f2;
+  --player-sign-in-discord-hover: #4752c4;
+  --player-sign-in-gap: 12px;
+  /* On narrow screens the chrome rises above the line a Home page usually centres at its foot, like the badge. */
+  --player-sign-in-lift: 0px;
+  --player-sign-in-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: fixed;
+  right: calc(env(safe-area-inset-right, 0px) + var(--player-sign-in-gap));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--player-sign-in-gap) + var(--player-sign-in-lift));
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 2 * var(--player-sign-in-gap)));
+  font: 600 13px/1.2 system-ui, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.2px;
+
+  @media (prefers-color-scheme: dark) {
+    --player-sign-in-text: #15131c;
+    --player-sign-in-muted: rgba(21, 19, 28, 0.6);
+    --player-sign-in-surface: #f5f3fa;
+    --player-sign-in-border: rgba(0, 0, 0, 0.12);
+  }
+
+  @media (max-width: 640px) {
+    --player-sign-in-lift: 64px;
+  }
+}
+
+/* The signed-out button, in Discord's own blurple. */
+.player-sign-in__button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--player-sign-in-discord);
+  box-shadow: 0 6px 18px rgba(88, 101, 242, 0.35);
+  font: inherit;
+  cursor: pointer;
+  animation: player-sign-in-enter 0.24s var(--player-sign-in-ease);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    background: var(--player-sign-in-discord-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(88, 101, 242, 0.45);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--player-sign-in-discord);
+    outline-offset: 3px;
+  }
+}
+
+/* The signed-in chip: avatar and name in a pill like the badge. */
+.player-sign-in__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 16px 0 8px;
+  border: 1px solid var(--player-sign-in-border);
+  border-radius: 999px;
+  color: var(--player-sign-in-text);
+  background: var(--player-sign-in-surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  font: inherit;
+  cursor: pointer;
+  animation: player-sign-in-enter 0.24s var(--player-sign-in-ease);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--player-sign-in-surface);
+    outline-offset: 3px;
+  }
+}
+
+.player-sign-in__avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.player-sign-in__avatar--initial {
+  display: inline-grid;
+  place-items: center;
+  color: #ffffff;
+  background: var(--player-sign-in-discord);
+  font-size: 14px;
+}
+
+.player-sign-in__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The player menu: always in the page so it can fade both ways; closed, it is inert and hidden from assistive tech. */
+.player-sign-in__menu {
+  box-sizing: border-box;
+  width: 240px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--player-sign-in-border);
+  border-radius: 14px;
+  color: var(--player-sign-in-text);
+  background: var(--player-sign-in-surface);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+  transform-origin: bottom right;
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  visibility: hidden;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+
+  &[data-open='true'] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition: opacity 0.2s var(--player-sign-in-ease), transform 0.2s var(--player-sign-in-ease), visibility 0s;
+  }
+}
+
+.player-sign-in__heading {
+  margin: 0 0 8px;
+  color: var(--player-sign-in-muted);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.player-sign-in__score-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-sign-in__score-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-weight: 500;
+}
+
+.player-sign-in__score-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-sign-in__score-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.player-sign-in__empty {
+  margin: 0;
+  padding: 5px 0;
+  color: var(--player-sign-in-muted);
+  font-weight: 500;
+}
+
+.player-sign-in__menu-item {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  border: 1px solid var(--player-sign-in-border);
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--player-sign-in-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--player-sign-in-discord);
+    outline-offset: 2px;
+  }
+}
+
+/* The client's own sentence after a refused answer. */
+.player-sign-in__notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--player-sign-in-text);
+  background: var(--player-sign-in-surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  font-weight: 500;
+  animation: player-sign-in-enter 0.2s var(--player-sign-in-ease);
+}
+
+@keyframes player-sign-in-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-sign-in__button,
+  .player-sign-in__chip,
+  .player-sign-in__menu,
+  .player-sign-in__menu[data-open='true'],
+  .player-sign-in__notice {
+    animation: none;
+    transition: none;
+  }
+
+  .player-sign-in__button:hover,
+  .player-sign-in__chip:hover {
+    transform: none;
+  }
+}

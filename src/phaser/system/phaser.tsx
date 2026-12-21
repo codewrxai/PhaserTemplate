@@ -17,6 +17,7 @@ import { BridgeMessage } from "@phaserjs-toolkit/next/messaging";
 // Registers the template's game modes by name. Add an import here for each game mode you write.
 import "../classes/DefaultGameMode";
 import "../classes/NetworkGameMode";
+import "../classes/UnderConstruction";
 
 import "./phaser.css";
 

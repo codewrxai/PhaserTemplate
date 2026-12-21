@@ -28,6 +28,8 @@ organized and depend on each other._
     once, `import "../classes/DefaultGameMode";`);
   - `system/platform.tsx`, `system/sceneload.ts`;
   - `globals.ts` (engine-free `GameManager`: `import type` only from Phaser; `EventBus` is the toolkit's bus);
+  - `classes/UnderConstruction.ts` (the static "Under Construction" placeholder Home opens — a `SceneController`) and
+    `classes/UnderConstructionLayout.ts` (its Phaser-free cover-fit, normal-map, homography, local-affine and surface-projection helpers);
   - `classes/DefaultGameMode.ts` (the sample game — a `SceneController` — and the Blank Canvas starting point) and
     `classes/PlayerMover.ts` (its player `ScriptComponent`);
   - `mount.tsx` (`PhaserMount`, the SSR-safe lazy mount for other hosts).
@@ -36,12 +38,16 @@ organized and depend on each other._
   (`/toolkitscene`, the only toolkit module the browser loads that imports Phaser at run time) and the message bus with its contract
   (`/messaging`, `/protocol`). There is no `src/messaging/` folder any more, as on ThreeTemplate.
 - `src/chrome/` is the React chrome (splash, loading, overlay); `src/scripts/` holds the project's own game modes.
-- `server/dedicated-session.ts` is the networked sample's dedicated session module, built by `npm run build:server`
-  (`vite.server.config.ts`, an SSR build for Node) into the git-ignored `dist-server/dedicated-session.js`; everything
+- `server/` holds everything the game server runs: the launcher `start-game-server.mjs`, the session module and its
+  Node build config. `server/dedicated-session.ts` is the networked sample's dedicated session module, built by
+  `npm run build:server` (`server/vite.server.config.ts`, an SSR build for Node) into the git-ignored `dist-server/dedicated-session.js`; everything
   is bundled except `jsdom` and `phaser`, which Node resolves from `node_modules`. It is never part of the browser
   build.
 - Assets live in `public/` and are loaded by a scene's `preload()` with Phaser's loader. There is no scene file:
-  `sceneUrl` is accepted in the navigation state and ignored.
+  `sceneUrl` is accepted in the navigation state and ignored. `public/assets/underconstruction/` holds the
+  placeholder's painted art (a 2720×1530 backplate and five transparent prop sprites, WebP, about 0.8 MB), the
+  official codewrx logo (`codewrx-logo.svg`, and `codewrx-logo-dark.svg` with dark letters for light surfaces) and a
+  `readme.md` with every image's generation prompt and the logos' source.
 - `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows on every page but `/play`. The four badge files are identical in all starters.
 - `src/components/SampleOnlineMenu.tsx` is the sample online menu (sign in, save, post a score, buy a test item through
   the Discord Game Client), lazy-loaded by `app.tsx` only when `src/config/game-backend.json` names a game.
@@ -94,7 +100,25 @@ delegates). One subsection per system._
     `game:score` `{ score }` once at start and then only when the score changes, pauses / resumes the host scene on
     `game:pause` `{ paused }` (physics, tweens and components stop), answers `demo:ping` with `{ pong: true }`, and
     removes its bus handlers in `destroy`.
-- **Boundaries:** no binary assets in the library classes; assets a game needs go in `public/`.
+  - `UnderConstruction` (a `SceneController`): the static placeholder Home's **Under Construction** button opens —
+    the stand-in a project replaces with its own game. A painted building site in a 1920×1080 design space
+    (backplate, lumber, work light, paint cans, an A-frame sign and a workbench in the foreground), cover-fitted to
+    any viewport and re-fitted on every `resize` (portrait centres on the workbench). The sign's "UNDER
+    CONSTRUCTION" / "Your game is being built here" lettering is set from string constants and drawn as canvas text,
+    line by line, through a homography fitted to the face's measured corners (`computeHomography`, matched at each
+    line's centre by `computeLocalAffine`), so it lies on the face's plane; its texture holds one pixel per screen
+    pixel and is redrawn when the canvas resizes, so the words are never resampled. The codewrx logo is printed where real gear carries a
+    brand — the paint can's band and the bucket (the hard hat stays plain, by the user's choice) — each print stretched over its curved surface between two
+    ellipses fitted to lines painted in the art (`projectSurfacePoint`, `locateSurfacePoint`), cut to the
+    surface's silhouette, shaded by the art beneath it and moving with its prop. On WebGL it is a lit diorama: normal maps derived
+    at run time from each texture's brightness (green-up, `deriveNormalMap`), a warm sun light, two work-light cone
+    lights, lamp glows, light shafts, lit dust particles, bloom, a colour grade, a vignette and a light tilt-shift. Its
+    camera, props and lights hold still; its only motion is the drifting dust, which
+    `prefers-reduced-motion: reduce` slows. It has no player, input
+    or physics, posts no `game:score`, pauses on `game:pause`, answers `demo:ping` with `{ pong: true }`, removes its
+    bus handlers and resize listener in `destroy`, and on Canvas draws the same art unlit and unfiltered.
+- **Boundaries:** no binary assets in the library classes; assets a game needs go in `public/`
+  (`UnderConstruction`'s art is in `public/assets/underconstruction/`).
 
 ### Networked sample
 
@@ -133,7 +157,7 @@ delegates). One subsection per system._
     startArguments: createNetworkSampleStartArguments(), onRunnerStarted })`; `registerGame` runs
     `registerNetworkSample()` and registers `NetworkGameMode`, and the `onRunnerStarted` callbacks spawn a player per joiner
     and despawn it when they leave. In dedicated mode the server has state authority, collects gems and raises scores.
-  - `scripts/start-game-server.mjs` (`npm run game-server`, which runs `npm run build:server` first): the Discord Game
+  - `server/start-game-server.mjs` (`npm run game-server`, which runs `npm run build:server` first): the Discord Game
     Server with a local test sign-in and the on-demand dedicated scene `{ name: "phaser-sample", gameId:
     "phaser-template", sceneRoot: "public/maps/", sceneFile: "sample-arena.json", sessionModule:
     "dist-server/dedicated-session.js", maxPlayers: 8, onDemand: true, idleSeconds: 60 }`, printing two
@@ -236,6 +260,33 @@ relitigate settled choices. Append new entries; supersede rather than delete._
     shorter than a tile.
   - `jsdom` and `phaser` stay external in the server build, so Phaser evaluates after the shim; `jsdom` is a
     development dependency because only `build:server` and `game-server` use it.
+
+- **Under Construction placeholder (2026-12-19):** Home's button opens `UnderConstruction`, a static placeholder scene,
+  instead of the gem game, so a new project starts on a polished stand-in that it replaces with its own game mode
+  (plan `under-construction-scene`). `DefaultGameMode` stays the sample game and the fallback for an unknown name.
+  - Its art is generated (KIE `nano-banana-3`) into `public/assets/underconstruction/`, with the prompts in that
+    folder's `readme.md` so the set can be regenerated; the sign's words are Phaser Text, never baked into an image.
+  - Its normal maps are derived at run time from each texture's brightness (a Sobel filter in
+    `UnderConstructionLayout.ts`) instead of shipped as files: no image tooling or extra downloads. They are green-up,
+    because Phaser lights in y-up GL space.
+  - Lights, filters and glows run only on WebGL; on Canvas the baked-light art is the finished image.
+
+- **Fitted sign lettering and codewrx prints (2026-12-19, supersedes the sign part of the entry above):** the sign's
+  words are no longer Phaser Text: they are drawn from string constants into one texture and mapped onto the sign's
+  perspective face with a homography, because Phaser Text can only rotate and scale, and the face's top and bottom
+  edges differ by about 8°. They stay editable code text, never baked into generated art. The codewrx logo prints use
+  the official SVG, drawn and wrapped in code rather than regenerated, for the same reason. Each print
+  is fitted between two painted lines rather than on one cylinder or sphere, because the generated art is not one
+  consistent projection (the can band's top edge is flatter than its bottom), and the eye judges a print against
+  those lines.
+- **A still camera and steady lights (2026-12-19):** the parallax drift and the work-light flicker were removed at
+  the user's request. A single painted backplate holds the floor, so swaying the props at different rates from it
+  slid them across the floor, and moving or dimming the lights over run-time normal maps made highlights crawl over
+  the lettering and the props. Only the dust moves.
+- **Sign lettering drawn as text at screen resolution (2026-12-19):** bending the words pixel by pixel into a texture
+  that the GPU then shrank about 3.5× (no mipmaps) left the strokes soft and wavy. Each line is now drawn as vector
+  text through the face's fit, matched at the line's centre, at one texture pixel per screen pixel, and redrawn on
+  resize.
 
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new

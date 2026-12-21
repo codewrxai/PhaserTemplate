@@ -4,12 +4,16 @@ import { DefaultPreloader } from './chrome/loading';
 import { ReactRouterNavAdapter } from './routing/adapter';
 import { CodewrxBadge } from './chrome/codewrx-badge';
 import Home from './pages/Home';
-import backendSettings from './config/game-backend.json';
+import { gameClient, usesCodewrxSignIn } from './config/gameClient';
 import './app.css'
 
 // Note: All Phaser imports stay inside the PlayRoute lazy load chunk
 const PlayRoute = lazy(() => import('./routing/router'));
-// The sample online menu and the Discord Game Client load only when the project has a Game Backend.
+// The default sign-in button and player chip load only while CODEWRX game services are on (`"enabled"` in
+// src/config/game-backend.json), the game has its CODEWRX key and a Discord Game Client.
+const PlayerSignIn = lazy(() => import('./components/PlayerSignIn'));
+// The sample online menu loads only when the game has a Discord Game Client: with a Game Backend, or with CODEWRX
+// Player Services alone (sign-in and a simple leaderboard, out of the box).
 const SampleOnlineMenu = lazy(() => import('./components/SampleOnlineMenu'));
 
 /**
@@ -37,7 +41,10 @@ function App() {
           } />
         </Routes>
         <CodewrxBadge />
-        {backendSettings.gameId && <Suspense fallback={null}><SampleOnlineMenu /></Suspense>}
+        {usesCodewrxSignIn && gameClient !== null && (
+          <Suspense fallback={null}><PlayerSignIn client={gameClient} /></Suspense>
+        )}
+        {gameClient !== null && <Suspense fallback={null}><SampleOnlineMenu /></Suspense>}
       </ReactRouterNavAdapter>
     </BrowserRouter>
   )

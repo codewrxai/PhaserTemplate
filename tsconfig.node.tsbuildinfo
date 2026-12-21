@@ -1,1 +1,1 @@
-{"root":["./vite.config.ts","./vite.server.config.ts","./gzip-encoding.ts","./vite-lowercase-output.ts","./vite-engine-chunk-guard.ts"],"version":"6.0.3"}
+{"root":["./vite.config.ts","./server/vite.server.config.ts","./gzip-encoding.ts","./vite-lowercase-output.ts","./vite-engine-chunk-guard.ts"],"version":"6.0.3"}

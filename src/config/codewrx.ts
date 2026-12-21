@@ -6,3 +6,4 @@ export const SHOW_CODEWRX_BADGES: boolean = true;
  * When it is set, the badge lets a player remix the game. Leave it empty for a private game.
  */
 export const REMIX_REPOSITORY_URL: string = "";
+

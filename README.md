@@ -24,8 +24,15 @@ npm run build      # type-check and build into dist/
 npm run lint
 ```
 
-Open the home page and choose **Play the sample game**: move with the arrow keys or WASD and collect the gems. In
-development, `/play?mode=<GameMode>` starts any registered game mode.
+Open the home page and choose **Under Construction**: it opens `UnderConstruction`, the template's static placeholder
+scene — a lit, painted building site with drifting dust, light shafts and a sign that reads "UNDER CONSTRUCTION". It
+has no gameplay: it stands in until your game replaces it. The sample game (move with the arrow keys or WASD and collect
+the gems) is still there at `/play?mode=DefaultGameMode`. In development, `/play?mode=<GameMode>` starts any registered
+game mode.
+
+**Replacing the placeholder:** write your game mode (see *Writing a game* below), register it in
+`src/phaser/system/phaser.tsx`, then point the button in `src/pages/Home.tsx` at it —
+`navigate('/play', { gameMode: '<YourGameMode>' })` instead of `'UnderConstruction'`.
 
 ## How it fits together
 
@@ -33,11 +40,15 @@ development, `/play?mode=<GameMode>` starts any registered game mode.
 |---|---|
 | `src/phaser/system/viewer.tsx` | `BasePhaserViewer`: creates ONE `Phaser.Game` per mount (`Phaser.AUTO`, `Scale.RESIZE`, Arcade Physics), destroys it on teardown |
 | `src/phaser/system/phaser.tsx` | `PhaserSceneViewer`: reads the navigation state, starts the named game mode — a `SceneController` through the toolkit's `ToolkitScene`, a plain `Phaser.Scene` directly — and reports loading to the splash; imports every game mode once |
-| `src/phaser/classes/DefaultGameMode.ts` | The sample game: a top-down `SceneController` with Arcade Physics, a following camera, a score and pause |
+| `src/phaser/classes/UnderConstruction.ts` | The static placeholder Home opens: a cover-fitted, normal-mapped, lit and filtered building-site diorama with ambient motion only (no player, no input); WebGL lit, Canvas unlit |
+| `src/phaser/classes/UnderConstructionLayout.ts` | Its Phaser-free helpers: the cover-fit camera, run-time normal maps derived from the art, the sign's homography and the prints' surface model |
+| `public/assets/underconstruction/` | The placeholder's generated art (WebP) and `readme.md` with every prompt, to regenerate it |
+| `src/phaser/classes/DefaultGameMode.ts` | The sample game (`/play?mode=DefaultGameMode`, and the fallback for an unknown name): a top-down `SceneController` with Arcade Physics, a following camera, a score and pause |
 | `src/phaser/classes/PlayerMover.ts` | The sample's `ScriptComponent`: moves the player from the arrow keys or WASD |
 | `src/phaser/classes/NetworkGameMode.ts`, `NetworkPlayer.ts`, `NetworkSampleConfig.ts`, `NetworkArena.ts` | The networked sample: a Shared (Host / Client, or dedicated) session with one player per tab, in a walled arena |
-| `server/dedicated-session.ts`, `vite.server.config.ts` | The dedicated server's session module (`npm run build:server` → `dist-server/dedicated-session.js`) |
-| `scripts/start-game-server.mjs` | `npm run game-server`: the local Discord Game Server with local test sessions and the on-demand `phaser-sample` dedicated scene |
+| `server/` | **Everything the game server runs**, in one folder (the rows below); add server-side code here, never in `tools/` |
+| `server/start-game-server.mjs` | `npm run game-server`: the local Discord Game Server with local test sessions and the on-demand `phaser-sample` dedicated scene |
+| `server/dedicated-session.ts`, `server/vite.server.config.ts` | The dedicated server's session module and its Node build (`npm run build:server` → `dist-server/dedicated-session.js`) |
 | `public/maps/sample-arena.json`, `arena-walls.png` | The networked sample's arena: a Tiled map (75 × 50 tiles of 32 px) with a `walls` layer, read by the browser and the server |
 | `src/phaser/globals.ts` | `GameManager`: `EventBus` (the toolkit's bus), `GlobalState`, `NavigateTo`, `PostProgressStatus`, `DebugState` (development) |
 | `@phaserjs-toolkit/next` | `SceneManager`, `SceneController`, `ScriptComponent` (`/scenemanager`), `ToolkitScene` (`/toolkitscene`), the bus and the message contract (`/messaging`) |
@@ -166,7 +177,7 @@ Builder (**Settings ▸ API Keys**) and pass it from the shell:
 CODEWRX_API_KEY=cwx_… npm run game-server
 ```
 
-`CODEWRX_API_KEY` is a server variable, read only by the Node script `scripts/start-game-server.mjs`. It is a secret:
+`CODEWRX_API_KEY` is a server variable, read only by the Node script `server/start-game-server.mjs`. It is a secret:
 never make it a `VITE_` variable, never put it in `src/`, and never commit it.
 The page never sees it. Set `CODEWRX_APP_URL` as well to check the key with another App Builder than
 `https://codewrx.ai`, such as a local one.
@@ -183,7 +194,7 @@ walls that stop it are computed on the server; the room closes a minute after th
   `startDedicatedServerSession` from `@phaserjs-toolkit/next/headless` (Node only — never import it from browser code)
   with the sample's registration, prefab table and a player spawner. It installs the DOM shim before it loads the
   sample's classes, because Phaser reads the DOM as it loads.
-- `npm run build:server` (`vite.server.config.ts`) builds it into `dist-server/dedicated-session.js`, with `jsdom` (a
+- `npm run build:server` (`server/vite.server.config.ts`) builds it into `dist-server/dedicated-session.js`, with `jsdom` (a
   development dependency) and `phaser` resolved from `node_modules` when the server runs it; `npm run game-server` runs
   it first.
 - One game mode runs on both sides: `SceneManager.IsHeadless(this.scene)` is true on the server, where the toolkit skips

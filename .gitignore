@@ -5,3 +5,4 @@ dist/
 dist-server/
 discord-game-server-data/
 web-game-server-data/
+.agents/*/*/documents/*_live.js

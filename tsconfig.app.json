@@ -30,5 +30,6 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*", "server/**/*"]
+  "include": ["src/**/*", "server/**/*"],
+  "exclude": ["server/vite.server.config.ts"]
 }
