@@ -42,7 +42,8 @@ organized and depend on each other._
   Node build config. `server/dedicated-session.ts` is the networked sample's dedicated session module, built by
   `npm run build:server` (`server/vite.server.config.ts`, an SSR build for Node) into the git-ignored `dist-server/dedicated-session.js`; everything
   is bundled except `jsdom` and `phaser`, which Node resolves from `node_modules`. It is never part of the browser
-  build.
+  build. The launcher is shared with AppTemplate and ThreeTemplate, identical outside its template settings block
+  (`GAME_ID`, `DEDICATED_SCENE`, `REQUIRED_DEDICATED_FILE`; D1 of plan `starter-game-server-setup`).
 - Assets live in `public/` and are loaded by a scene's `preload()` with Phaser's loader. There is no scene file:
   `sceneUrl` is accepted in the navigation state and ignored. `public/assets/underconstruction/` holds the
   placeholder's painted art (a 2720×1530 backplate and five transparent prop sprites, WebP, about 0.8 MB), the
@@ -162,7 +163,8 @@ delegates). One subsection per system._
     "phaser-template", sceneRoot: "public/maps/", sceneFile: "sample-arena.json", sessionModule:
     "dist-server/dedicated-session.js", maxPlayers: 8, onDemand: true, idleSeconds: 60 }`, printing two
     `/play?mode=NetworkGameMode&token=…` URLs (Shared) and two `…&net=dedicated&token=…` URLs (dedicated) on
-    `PLAY_ORIGIN` (default `http://localhost:5173`).
+    `PLAY_ORIGIN` (default `http://localhost:5173`). The game ID and the dedicated scene sit in its template settings
+    block; it warns at start when `dist-server/dedicated-session.js` is missing (run `npm run build:server`).
 - **Boundaries:** per-frame values never cross the bus. The sample online menu's "Join a room" opens it with the Discord
   Game Client's connection. The server-side module imports no chrome; `NetworkGameMode` imports `NetworkStats` and
   `NetworkNoticeBanner`, but never shows them when `SceneManager.IsHeadless(this.scene)`.
@@ -287,6 +289,11 @@ relitigate settled choices. Append new entries; supersede rather than delete._
   that the GPU then shrank about 3.5× (no mipmaps) left the strokes soft and wavy. Each line is now drawn as vector
   text through the face's fit, matched at the line's centre, at one texture pixel per screen pixel, and redrawn on
   resize.
+- **Shared launcher (2026-12-20):** the launcher's template-specific values moved into one marked settings block, so
+  `server/start-game-server.mjs` is the same file in AppTemplate, PhaserTemplate and ThreeTemplate outside it, and
+  it warns at start when the file a dedicated join needs is missing (plan `starter-game-server-setup` D1, D2). Only
+  the three toolkit starters carry `@codewrx/discord-game-server`; Unity, Unreal and Generic use their engine's own
+  networking.
 
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new
@@ -294,17 +301,17 @@ lands without an entry._
 
 - **phaser** `^4.3.0` — the engine (WebGL / Canvas renderer, scenes, Arcade Physics, loader, input, tweens). Types ship
   in the package.
-- **@phaserjs-toolkit/next** `^2.0.2` (npm) — the Babylon Toolkit programming model on Phaser: `SceneController`,
+- **@phaserjs-toolkit/next** `3.1.1` (npm) — the Babylon Toolkit programming model on Phaser: `SceneController`,
   `ScriptComponent`, `SceneManager`, `ToolkitScene`, the message bus, the Fusion-style networking and the headless
   dedicated-server session. Installed from npm like any dependency; to try an unpublished workspace build, run
   `node PhaserToolkit/scripts/install-local.mjs StarterProjects/PhaserTemplate`.
 - **react**, **react-dom**, **react-router-dom** — the app shell and routing.
 - **@colyseus/sdk** `^0.18.10` — the Colyseus client the toolkit's `ColyseusTransport` uses; loaded only by the
   networked sample (dynamic import, own chunk).
-- **@codewrx/discord-game-client** `^0.1.0` — the Discord Game Client behind the sample online menu (loaded only with a
+- **@codewrx/discord-game-client** `3.1.1` — the Discord Game Client behind the sample online menu (loaded only with a
   Game Backend).
-- **@codewrx/discord-game-server** `1.0.14` (dev) — the Discord Game Server package every starter carries for the
-  Game Backend tooling; `npm run game-server` runs it for the networked sample and hosts its dedicated session through
+- **@codewrx/discord-game-server** `3.1.1` (dev) — the Discord Game Server package the three toolkit starters (App,
+  Phaser, Three) carry; `npm run game-server` runs it for the networked sample and hosts its dedicated session through
   `sessionModule`.
 - **jsdom** `^29.1.1` (dev) — the DOM `@phaserjs-toolkit/next/headless` installs so Phaser runs in Node; needed by
   `npm run build:server` (left external) and by the game server that loads `dist-server/dedicated-session.js`.
