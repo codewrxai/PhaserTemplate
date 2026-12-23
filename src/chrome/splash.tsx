@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { platformLogo, spinnerLogo } from "./loading";
+import { platformLogo, spinnerLogo, PLATFORM_NAME } from "./loading";
 import GameManager from "../phaser/globals";
 import { BridgeMessage } from "@phaserjs-toolkit/next/messaging";
 import type { MessageData } from "@phaserjs-toolkit/next/messaging";
@@ -69,33 +69,31 @@ function SplashScreen() {
   const percent: number | null = progressPercent;
   return (
     <div
-      className={isLifted ? "splash splash-lifted" : "splash"}
+      className={isLifted ? "splash splash-hidden" : "splash"}
       id="splash-screen"
       onTransitionEnd={(event) => { if (isLifted && event.target === event.currentTarget) setRemoved(true); }}
     >
-      <div className="splash-backdrop">
-        <div
-          className="splash-status"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent ?? undefined}
-          aria-valuetext={statusText}
-        >
-          <div className="splash-status-text">{statusText}</div>
-          <div className="splash-progress">
-            {/* scaled, never resized: a progress update re-lays out nothing. The key gives the determinate bar its own element,
-                so it does not transition in from the indeterminate slide's last position */}
-            <div
-              key={(percent == null) ? "indeterminate" : "determinate"}
-              className={(percent == null) ? "splash-progress-fill splash-progress-indeterminate" : "splash-progress-fill"}
-              style={(percent == null) ? undefined : { transform: `scaleX(${percent / 100})` }}
-            />
-          </div>
-        </div>
-        <img className="splash-logo-image" src={platformLogo} alt="Loading" />
-        <div className="splash-spinner-frame">
-          <img className="splash-spinner" src={spinnerLogo} alt="" />
+      <img className="splash-logo-image" src={platformLogo} width={180} height={208} decoding="sync" alt={`${PLATFORM_NAME} logo`} />
+      <div className="splash-spinner-frame">
+        <img className="splash-spinner" src={spinnerLogo} width={320} height={320} decoding="sync" alt="" />
+      </div>
+      <div
+        className="splash-status"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent ?? undefined}
+        aria-valuetext={statusText}
+      >
+        <div className="splash-status-text">{statusText}</div>
+        <div className="splash-progress">
+          {/* scaled, never resized: a progress update re-lays out nothing. The key gives the determinate bar its own element,
+              so it does not transition in from the indeterminate slide's last position */}
+          <div
+            key={(percent == null) ? "indeterminate" : "determinate"}
+            className={(percent == null) ? "splash-progress-fill splash-progress-indeterminate" : "splash-progress-fill"}
+            style={(percent == null) ? undefined : { transform: `scaleX(${percent / 100})` }}
+          />
         </div>
       </div>
     </div>

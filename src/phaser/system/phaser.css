@@ -10,8 +10,8 @@
   overflow: hidden;
   border: none;
   outline: none;
-  color: #5AD1B3; /* Phaser template accent (mint) */
-  background-color: #121721; /* Phaser template base (night slate) */
+  color: #E0684B; /* codewrx soft orange */
+  background-color: #2A2342; /* The splash background */
   contain: layout style paint; /* Isolates layout, style, and paint for better performance */
   isolation: isolate; /* Creates a new stacking context to reduce compositing overhead */
 }
@@ -26,8 +26,8 @@
   overflow: hidden;
   border: none;
   outline: none;
-  color: #5AD1B3; /* Phaser template accent (mint) */
-  background-color: #121721; /* Phaser template base (night slate) */
+  color: #E0684B; /* codewrx soft orange */
+  background-color: #2A2342; /* The splash background */
   contain: layout style paint; /* Isolates layout, style, and paint for better performance */
   isolation: isolate; /* Creates a new stacking context to reduce compositing overhead */
 }

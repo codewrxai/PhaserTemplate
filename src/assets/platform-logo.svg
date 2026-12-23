@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 208" width="180" height="208">
+  <title>Phaser starter</title>
+  <polygon points="90,0 180,52 180,156 90,208 0,156 0,52" fill="#2a5fc4"/>
+  <polygon points="90,0 180,52 90,104 0,52" fill="#5bb4ff"/>
+  <polygon points="90,104 180,52 180,156 90,208" fill="#3470d8"/>
+  <polygon points="90,30 64,112 90,128" fill="#ffffff"/>
+  <polygon points="90,30 116,112 90,128" fill="#dfddd7"/>
+  <polygon points="64,92 26,146 64,136 72,117" fill="#d5d2c9"/>
+  <polygon points="116,92 154,146 116,136 108,117" fill="#c6c3ba"/>
+  <polygon points="90,72 80,104 90,111" fill="#2a5fc4"/>
+  <polygon points="90,72 100,104 90,111" fill="#1f4da6"/>
+  <polygon points="78,131 90,138 90,176" fill="#ffb547"/>
+  <polygon points="102,131 90,138 90,176" fill="#f08a24"/>
+</svg>

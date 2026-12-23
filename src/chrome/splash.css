@@ -1,59 +1,62 @@
-.splash, #splash, #my-splash {
+/*
+ * The loading screens: the preloader (loading.tsx, while the /play code downloads) and the splash (splash.tsx, while the
+ * game loads). Both draw the logo with the same `.splash-logo-image` rule on the same background, so the logo does not
+ * move, resize or blink when the splash takes over. This file is identical in every codewrx starter; only the logo image
+ * differs. All motion is CSS: no frame loop.
+ */
+:root {
+  --splash-background: #2A2342; /* codewrx base purple */
+  --splash-accent: #E0684B; /* codewrx soft orange: spinner.png uses the same color */
+}
+
+/* The /play page before React has drawn anything (index.html sets the class), so no blank page shows first. */
+.play-route:has(#root:empty),
+.play-route:has(#root:empty) body {
+  background: var(--splash-background);
+}
+
+.splash {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   margin: 0;
   padding: 0;
   z-index: 9999;
-  opacity: 0.995; /* Not 1: a canvas the splash covers completely is never composited, and its first composite when the splash fades stalls the page for 200-1200 ms */
-  transition: opacity 1.2s ease;
+  opacity: 0.995; /* Not 1: a canvas or frame the splash covers completely is never composited, and its first composite when the splash fades stalls the page for 200-1200 ms */
+  transition: opacity 1.5s ease;
   overflow: hidden;
   pointer-events: none;
-  color: #5AD1B3; /* Phaser template accent (mint) */
-  background-color: #121721; /* Phaser template base (night slate) */
+  font-family: Arial, sans-serif;
+  letter-spacing: 0.3px;
+  color: white;
+  background-color: var(--splash-background);
   will-change: opacity; /* Own compositor layer from the start, so the fade never re-layers the page */
 }
 
-/* OnLoadComplete: fade out over the first frames of the scene (removed from the DOM when the fade ends) */
-.splash.splash-lifted {
+/* The preloader: fixed to the window, because the viewer that holds the splash is not mounted yet. */
+.splash.splash-preloader {
+  position: fixed;
+  z-index: 10001;
+}
+
+/* A splash that is shown again (a level change) covers the game at once instead of fading in. */
+.splash.splash-shown {
+  transition: none;
+}
+
+/* Faded out, then hidden, so everything below takes the clicks. */
+.splash.splash-hidden {
   opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.5s ease, visibility 0s linear 1.5s;
 }
 
-.splash-backdrop {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background-color: #121721;
-}
-
-.splash-status {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  margin-top: 180px;
-  transform: translateX(-50%);
-  width: min(320px, calc(100% - 32px));
-  font-family: Arial, sans-serif;
-  font-size: 14px;
-  color: white;
-  text-align: center;
-  z-index: 1;
-}
-
-.splash-status-text {
-  min-height: 18px;
-  margin-bottom: 10px;
-  letter-spacing: 0.3px;
-}
-
+/* The center logo, 180 x 208 artwork shown 150 px wide. The preloader and the splash both use exactly this rule. */
 .splash-logo-image {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 130px;
+  width: 150px;
+  height: auto;
   transform: translate(-50%, -50%);
 }
 
@@ -64,11 +67,10 @@
   width: 320px;
   height: 320px;
   transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
 }
 
 .splash-spinner {
+  display: block;
   width: 320px;
   height: 320px;
   animation: spin1 0.75s infinite linear;
@@ -81,7 +83,37 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Loading progress bar under the spinner (scene download, then the game mode's start-up) */
+/* The small line in the bottom right corner: "Downloading ..." in the preloader, loading details in the splash. */
+.splash-corner {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  z-index: 2;
+  font-size: 12px;
+  line-height: normal;
+  text-align: right;
+  opacity: 0.9;
+}
+
+/* The status line and the progress bar, under the spinner. */
+.splash-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: min(320px, calc(100% - 32px));
+  margin-top: 180px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: normal;
+  text-align: center;
+}
+
+.splash-status-text {
+  min-height: 18px;
+  margin-bottom: 10px;
+}
+
 .splash-progress {
   position: relative;
   width: 100%;
@@ -96,7 +128,7 @@
   width: 100%;
   height: 100%;
   border-radius: 2px;
-  background-color: #5AD1B3;
+  background-color: var(--splash-accent);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.25s ease-out;
@@ -114,7 +146,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash { transition-duration: 0.01s; }
+  .splash, .splash.splash-hidden { transition-duration: 0.01s; transition-delay: 0s; }
   .splash-progress-fill { transition: none; }
   .splash-progress-indeterminate { animation: none; width: 100%; opacity: 0.4; }
 }

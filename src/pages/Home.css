@@ -31,40 +31,10 @@
 .splash-footer {
   text-align: center;
   padding-top: 24px;
-
   a {
     color: var(--text);
-    text-decoration: none;
-
     &:hover {
       color: var(--accent);
     }
-  }
-}
-
-/* The demo button under the logo: starts the sample game on /play. */
-.splash-demo {
-  display: flex;
-  justify-content: center;
-}
-
-.splash-demo-button {
-  font: inherit;
-  font-size: 16px;
-  padding: 6px 16px;
-  border-radius: 6px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  cursor: pointer;
-  transition: border-color 0.3s;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 }

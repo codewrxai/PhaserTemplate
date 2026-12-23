@@ -124,9 +124,8 @@ async function issueTabSession(serverState, tabNumber) {
 }
 
 /**
- * Starts the game server with the sample's development settings. A taken port that the server package rejects with
- * EADDRINUSE prints one line and exits with code 3 (@codewrx/discord-game-server 3.1.1 logs that error and keeps
- * waiting instead, so today the launcher stays running); a refused setting (local test sessions under NODE_ENV=production, a malformed CODEWRX_APP_URL) prints the server's
+ * Starts the game server with the sample's development settings. A taken port prints one line and exits with code 3; a
+ * refused setting (local test sessions under NODE_ENV=production, a malformed CODEWRX_APP_URL) prints the server's
  * problems and exits with code 2.
  * @param {CodewrxSettings} codewrxSettings The key and App Builder address read from the shell.
  * @returns {Promise<void>} Resolves once the server is listening.

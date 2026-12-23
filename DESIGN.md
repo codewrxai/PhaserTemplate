@@ -2,6 +2,8 @@
 
 There are no special design instructions. The template's palette is the night slate base `#121721`, the mint accent
 `#5AD1B3` and the gold highlight `#FFD166` (the sample game's gems and score); replace it freely with the game's own.
+Home and the loading screens use the shared codewrx starter palette instead: purple `#2A2342` and orange `#E0684B`
+(`src/chrome/splash.css`), with the sign's yellow `#FFDB1F` on Home (`src/pages/Home.css`).
 
 ---
 

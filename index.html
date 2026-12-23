@@ -7,6 +7,11 @@
     <meta name="theme-color" content="#000000" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Phaser Game Template</title>
+    <!-- /play opens as a new page: paint it in the splash background at once, before any script has run -->
+    <link rel="stylesheet" href="/src/chrome/splash.css" />
+    <script>
+      if (/\/play\/?$/.test(window.location.pathname)) document.documentElement.classList.add("play-route");
+    </script>
   </head>
   <body>
     <div id="root"></div>

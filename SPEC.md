@@ -45,7 +45,7 @@ organized and depend on each other._
   build. The launcher is shared with AppTemplate and ThreeTemplate, identical outside its template settings block
   (`GAME_ID`, `DEDICATED_SCENE`, `REQUIRED_DEDICATED_FILE`; D1 of plan `starter-game-server-setup`).
 - Assets live in `public/` and are loaded by a scene's `preload()` with Phaser's loader. There is no scene file:
-  `sceneUrl` is accepted in the navigation state and ignored. `public/assets/underconstruction/` holds the
+  `sceneUrl` is accepted in the navigation state and ignored. `public/samples/under-construction/` holds the
   placeholder's painted art (a 2720×1530 backplate and five transparent prop sprites, WebP, about 0.8 MB), the
   official codewrx logo (`codewrx-logo.svg`, and `codewrx-logo-dark.svg` with dark letters for light surfaces) and a
   `readme.md` with every image's generation prompt and the logos' source.
@@ -101,7 +101,7 @@ delegates). One subsection per system._
     `game:score` `{ score }` once at start and then only when the score changes, pauses / resumes the host scene on
     `game:pause` `{ paused }` (physics, tweens and components stop), answers `demo:ping` with `{ pong: true }`, and
     removes its bus handlers in `destroy`.
-  - `UnderConstruction` (a `SceneController`): the static placeholder Home's **Under Construction** button opens —
+  - `UnderConstruction` (a `SceneController`): the static placeholder Home's **Open the starter scene** button opens —
     the stand-in a project replaces with its own game. A painted building site in a 1920×1080 design space
     (backplate, lumber, work light, paint cans, an A-frame sign and a workbench in the foreground), cover-fitted to
     any viewport and re-fitted on every `resize` (portrait centres on the workbench). The sign's "UNDER
@@ -119,7 +119,7 @@ delegates). One subsection per system._
     or physics, posts no `game:score`, pauses on `game:pause`, answers `demo:ping` with `{ pong: true }`, removes its
     bus handlers and resize listener in `destroy`, and on Canvas draws the same art unlit and unfiltered.
 - **Boundaries:** no binary assets in the library classes; assets a game needs go in `public/`
-  (`UnderConstruction`'s art is in `public/assets/underconstruction/`).
+  (`UnderConstruction`'s art is in `public/samples/under-construction/`).
 
 ### Networked sample
 
@@ -266,7 +266,7 @@ relitigate settled choices. Append new entries; supersede rather than delete._
 - **Under Construction placeholder (2026-12-19):** Home's button opens `UnderConstruction`, a static placeholder scene,
   instead of the gem game, so a new project starts on a polished stand-in that it replaces with its own game mode
   (plan `under-construction-scene`). `DefaultGameMode` stays the sample game and the fallback for an unknown name.
-  - Its art is generated (KIE `nano-banana-3`) into `public/assets/underconstruction/`, with the prompts in that
+  - Its art is generated (KIE `nano-banana-3`) into `public/samples/under-construction/`, with the prompts in that
     folder's `readme.md` so the set can be regenerated; the sign's words are Phaser Text, never baked into an image.
   - Its normal maps are derived at run time from each texture's brightness (a Sobel filter in
     `UnderConstructionLayout.ts`) instead of shipped as files: no image tooling or extra downloads. They are green-up,
@@ -295,22 +295,38 @@ relitigate settled choices. Append new entries; supersede rather than delete._
   the three toolkit starters carry `@codewrx/discord-game-server`; Unity, Unreal and Generic use their engine's own
   networking.
 
+- **Under Construction Home and shared loading screens (2026-12-22):** the six codewrx starters share one landing page and
+  one set of loading screens; only the logo and the starter scene differ.
+  - Home (`src/pages/Home.tsx`, `Home.css`) is the same page in all six: the centered platform logo and an "Under
+    Construction" link at the bottom that opens the starter scene. Its click handler is
+    the recipe for starting a game (`navigate('/play', …)`), written for this platform. Nothing else is on the page. A game
+    replaces it.
+  - `src/chrome/splash.css` is byte-identical in all six and styles both the preloader and the splash. Both draw
+    `src/assets/platform-logo.svg` with the `.splash-logo-image` rule (180 × 208 artwork, 150 px wide, centered), so the logo does not
+    move when the splash takes over. Change the logo's size or place only in that rule.
+  - `index.html` links `splash.css` and marks the /play page (`play-route`), so the page has the splash background before
+    React draws. The splash background is `--splash-background`; the viewer's CSS repeats its color.
+  - The overlay is below the splash (z-index 1002 and 9999).
+  - The starter scene is `public/samples/under-construction/`: the generated art; the scene itself is built in `src/phaser/classes/UnderConstruction.ts`.
+    `src/config/underConstruction.ts` (the same file in all six) builds its URLs. `VITE_UNDER_CONSTRUCTION_URL`, the address of
+    a copy of that folder, replaces the local folder. README.md lists the headers such a host must send.
+
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new
 lands without an entry._
 
 - **phaser** `^4.3.0` — the engine (WebGL / Canvas renderer, scenes, Arcade Physics, loader, input, tweens). Types ship
   in the package.
-- **@phaserjs-toolkit/next** `3.1.1` (npm) — the Babylon Toolkit programming model on Phaser: `SceneController`,
+- **@phaserjs-toolkit/next** `3.3.0` (npm) — the Babylon Toolkit programming model on Phaser: `SceneController`,
   `ScriptComponent`, `SceneManager`, `ToolkitScene`, the message bus, the Fusion-style networking and the headless
   dedicated-server session. Installed from npm like any dependency; to try an unpublished workspace build, run
   `node PhaserToolkit/scripts/install-local.mjs StarterProjects/PhaserTemplate`.
 - **react**, **react-dom**, **react-router-dom** — the app shell and routing.
 - **@colyseus/sdk** `^0.18.10` — the Colyseus client the toolkit's `ColyseusTransport` uses; loaded only by the
   networked sample (dynamic import, own chunk).
-- **@codewrx/discord-game-client** `3.1.1` — the Discord Game Client behind the sample online menu (loaded only with a
+- **@codewrx/discord-game-client** `3.3.0` — the Discord Game Client behind the sample online menu (loaded only with a
   Game Backend).
-- **@codewrx/discord-game-server** `3.1.1` (dev) — the Discord Game Server package the three toolkit starters (App,
+- **@codewrx/discord-game-server** `3.3.0` (dev) — the Discord Game Server package the three toolkit starters (App,
   Phaser, Three) carry; `npm run game-server` runs it for the networked sample and hosts its dedicated session through
   `sessionModule`.
 - **jsdom** `^29.1.1` (dev) — the DOM `@phaserjs-toolkit/next/headless` installs so Phaser runs in Node; needed by

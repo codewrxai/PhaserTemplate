@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { SceneController, SceneManager } from "@phaserjs-toolkit/next/scenemanager";
 import type { ScriptComponentProperties, ToolkitNode } from "@phaserjs-toolkit/next/scenemanager";
 import type { MessageData, MessageEnvelope } from "@phaserjs-toolkit/next/messaging";
+import { underConstructionUrl } from "../../config/underConstruction";
 import { DEMO_PING_MESSAGE, GAME_PAUSE_MESSAGE } from "./DefaultGameMode";
 import {
     DESIGN_HEIGHT, DESIGN_WIDTH, computeCoverView, computeHomography, computeLocalAffine, deriveNormalMap, interpolateLatitude,
@@ -11,10 +12,7 @@ import type { CoverView, LatitudeEllipse, PlaneAffine, PlanePoint, SurfaceLoft, 
 
 /** The splash lifts as soon as the scene is built: Phaser has no shaders to pre-warm per scene. */
 const SCENE_PREWARM_MILLISECONDS = 0;
-/** The folder, relative to `public/`, that holds the scene's art. */
-const ART_FOLDER = "assets/underconstruction";
-
-/** Texture keys of the six painted images (each file is `<key>.webp` in ART_FOLDER). */
+/** Texture keys of the six painted images (each file is `<key>.webp` in `public/samples/under-construction/`). */
 const BACKPLATE_TEXTURE_KEY = "underconstruction-backplate";
 const WORKBENCH_TEXTURE_KEY = "underconstruction-workbench";
 const WORKLIGHT_TEXTURE_KEY = "underconstruction-worklight";
@@ -530,9 +528,9 @@ export class UnderConstruction extends SceneController {
      * @param _data The navigation state's `auxiliaryData` (unused).
      */
     protected loadAssets(load: Phaser.Loader.LoaderPlugin, _data?: unknown): void {
-        for (const art of ART_FILES) load.image(art.key, `${ART_FOLDER}/${art.file}`);
+        for (const art of ART_FILES) load.image(art.key, underConstructionUrl(art.file));
         const logoSize: { width: number; height: number } = { width: LOGO_VIEWBOX_WIDTH * LOGO_RASTER_SCALE, height: LOGO_VIEWBOX_HEIGHT * LOGO_RASTER_SCALE };
-        for (const logo of LOGO_FILES) load.svg(logo.key, `${ART_FOLDER}/${logo.file}`, logoSize);
+        for (const logo of LOGO_FILES) load.svg(logo.key, underConstructionUrl(logo.file), logoSize);
     }
 
     /**
