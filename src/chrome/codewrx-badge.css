@@ -1,70 +1,71 @@
-/* The codewrx badge: a small pill fixed at the bottom left, above the page, clear of the device's safe areas.
-   It carries its own colours so it reads on any Home design: dark on a light page, light on a dark one. */
+/* The codewrx badge: a slim two-part label fixed at the bottom center, above the page, clear of the device's safe areas.
+   It carries its own colors, so it reads on any Home design: the left part takes the starter's page color, and the brand
+   takes the platform's color (--platform-color, set by codewrx-badge.tsx). */
 .codewrx-badge {
-  --codewrx-badge-text: #ffffff;
-  --codewrx-badge-background: #15131c;
-  --codewrx-badge-border: rgba(255, 255, 255, 0.16);
-  --codewrx-badge-mark: #b46bff;
-  --codewrx-badge-gap: 12px;
-  /* On narrow screens the badge rises above the line a Home page usually centres at its foot. */
-  --codewrx-badge-lift: 0px;
+  --codewrx-badge-text: #5f576a;
+  --codewrx-badge-background: #ffffff;
+  --codewrx-badge-border: #d3cedd;
+  --codewrx-badge-brand-background: var(--platform-color);
 
   position: fixed;
-  left: calc(env(safe-area-inset-left, 0px) + var(--codewrx-badge-gap));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--codewrx-badge-gap) + var(--codewrx-badge-lift));
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   z-index: 1000;
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px 0 14px;
-  border: 1px solid var(--codewrx-badge-border);
-  border-radius: 999px;
-  color: var(--codewrx-badge-text);
-  background: var(--codewrx-badge-background);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  font: 600 13px/1 system-ui, 'Segoe UI', Roboto, sans-serif;
-  letter-spacing: 0.2px;
+  font: 11px/18px system-ui, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 4px;
+  transform: translateX(-50%);
 
-  &::before {
+  /* The label is 20px tall; this invisible area around it keeps it easy to tap (44px). */
+  &::after {
     content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--codewrx-badge-mark);
-    transform: rotate(45deg);
+    position: absolute;
+    inset: -12px -8px;
   }
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    --codewrx-badge-brand-background: color-mix(in srgb, var(--platform-color) 85%, #000000);
   }
 
-  /* The outline takes the pill's own background colour, so it shows against the page in both schemes. */
   &:focus-visible {
-    outline: 3px solid var(--codewrx-badge-background);
+    outline: 2px solid var(--platform-color);
     outline-offset: 3px;
   }
 
   @media (prefers-color-scheme: dark) {
-    --codewrx-badge-text: #15131c;
-    --codewrx-badge-background: #f5f3fa;
-    --codewrx-badge-border: rgba(0, 0, 0, 0.12);
-    --codewrx-badge-mark: #8a2be2;
+    --codewrx-badge-text: #a3a9b5;
+    --codewrx-badge-background: #16171d;
+    --codewrx-badge-border: #444754;
   }
+}
 
-  @media (max-width: 640px) {
-    --codewrx-badge-lift: 64px;
-  }
+.codewrx-badge-action,
+.codewrx-badge-brand {
+  border: 1px solid var(--codewrx-badge-border);
+}
+
+.codewrx-badge-action {
+  padding: 0 6px;
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  color: var(--codewrx-badge-text);
+  background: var(--codewrx-badge-background);
+}
+
+.codewrx-badge-brand {
+  padding: 0 7px;
+  border-color: var(--codewrx-badge-brand-background);
+  border-radius: 0 4px 4px 0;
+  font-weight: 650;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); /* Keeps the small letters clear on the lighter platform colors */
+  background: var(--codewrx-badge-brand-background);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-
-    &:hover {
-      transform: none;
-    }
   }
 }

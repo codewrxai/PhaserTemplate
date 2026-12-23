@@ -1,11 +1,12 @@
+@import "./splash-colors.css";
+
 /*
  * The loading screens: the preloader (loading.tsx, while the /play code downloads) and the splash (splash.tsx, while the
  * game loads). Both draw the logo with the same `.splash-logo-image` rule on the same background, so the logo does not
  * move, resize or blink when the splash takes over. This file is identical in every codewrx starter; only the logo image
- * differs. All motion is CSS: no frame loop.
+ * and the background color (splash-colors.css) differ. All motion is CSS: no frame loop.
  */
 :root {
-  --splash-background: #2A2342; /* codewrx base purple */
   --splash-accent: #E0684B; /* codewrx soft orange: spinner.png uses the same color */
 }
 

@@ -13,7 +13,8 @@ export interface BadgeSituation {
 
 /** The badge's text and the address it opens. */
 export interface BadgeLink {
-  label: string;
+  /** The words before the brand name. */
+  action: string;
   address: string;
 }
 
@@ -23,11 +24,14 @@ const APP_BUILDER_ADDRESS: string = "https://codewrx.ai/";
 /** The App Builder's page that asks before copying a public repository into a new project. */
 const REPOSITORY_IMPORT_ADDRESS: string = "https://codewrx.ai/git?url=";
 
-/** The badge text when there is nothing to remix. */
-const MADE_WITH_LABEL: string = "Made with codewrx";
+/** The brand name, the second part of the badge. */
+export const BADGE_BRAND: string = "codewrx";
 
-/** The badge text when the game has a public repository to remix. */
-const REMIX_WITH_LABEL: string = "Remix with codewrx";
+/** The badge's first part when there is nothing to remix. */
+const MADE_WITH_ACTION: string = "Made with";
+
+/** The badge's first part when the game has a public repository to remix. */
+const REMIX_WITH_ACTION: string = "Remix with";
 
 /** The route of the game itself, where the badge would cover the game and its controls. */
 const GAME_ROUTE: string = "/play";
@@ -43,7 +47,7 @@ const MINIMUM_REPOSITORY_PATH_SEGMENTS: number = 2;
  * There is none when the badge is turned off or the player is on the game route. A valid public repository makes it
  * a remix badge; anything else (empty, not https, another host, no repository name) makes it a plain one.
  * @param situation - The settings of the game and the route the player is on.
- * @returns The label and address of the badge, or `null` to show nothing.
+ * @returns The text and address of the badge, or `null` to show nothing.
  */
 export function describeBadge(situation: BadgeSituation): BadgeLink | null {
   if (!situation.isEnabled) return null;
@@ -51,9 +55,9 @@ export function describeBadge(situation: BadgeSituation): BadgeLink | null {
 
   const repositoryUrl: string = situation.repositoryUrl.trim();
   if (!isRemixableRepository(repositoryUrl)) {
-    return { label: MADE_WITH_LABEL, address: APP_BUILDER_ADDRESS };
+    return { action: MADE_WITH_ACTION, address: APP_BUILDER_ADDRESS };
   }
-  return { label: REMIX_WITH_LABEL, address: REPOSITORY_IMPORT_ADDRESS + encodeURIComponent(repositoryUrl) };
+  return { action: REMIX_WITH_ACTION, address: REPOSITORY_IMPORT_ADDRESS + encodeURIComponent(repositoryUrl) };
 }
 
 /**

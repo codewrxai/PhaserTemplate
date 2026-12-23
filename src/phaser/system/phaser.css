@@ -11,7 +11,7 @@
   border: none;
   outline: none;
   color: #E0684B; /* codewrx soft orange */
-  background-color: #2A2342; /* The splash background */
+  background-color: var(--splash-background); /* chrome/splash-colors.css, so nothing flashes when the splash lifts */
   contain: layout style paint; /* Isolates layout, style, and paint for better performance */
   isolation: isolate; /* Creates a new stacking context to reduce compositing overhead */
 }
@@ -27,7 +27,7 @@
   border: none;
   outline: none;
   color: #E0684B; /* codewrx soft orange */
-  background-color: #2A2342; /* The splash background */
+  background-color: var(--splash-background); /* chrome/splash-colors.css, so nothing flashes when the splash lifts */
   contain: layout style paint; /* Isolates layout, style, and paint for better performance */
   isolation: isolate; /* Creates a new stacking context to reduce compositing overhead */
 }

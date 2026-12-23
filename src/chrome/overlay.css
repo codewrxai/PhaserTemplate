@@ -1,34 +1,50 @@
+/* The React overlay: the same file in every codewrx starter. Transparent and click-through, except its own controls. */
 .overlay, #overlay, #my-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   margin: 0;
   padding: 0;
-  z-index: 1002;
+  z-index: 1002; /* Over the game, under the splash */
   overflow: hidden;
   pointer-events: none;
   background-color: transparent;
-  will-change: auto; /* Optimizes for potential UI animations in React overlay */
+  font-family: var(--sans, system-ui, sans-serif);
 }
 
-/* The starter's pause and ping panel, top left. The overlay itself lets pointer events through to the canvas; the panel takes them. */
+/* The platform's name in the top right corner. A game replaces it with its own title. */
+.overlay-title {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 5px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 28px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* The controls in the top left corner: the buttons in a row, and the ping's answer below them. */
 .overlay-panel {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 5px;
+  left: 5px;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  pointer-events: auto;
-  font-family: var(--sans);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   font-size: 14px;
 }
 
+.overlay-buttons {
+  display: flex;
+  gap: 6px;
+}
+
 .overlay-button {
+  pointer-events: auto;
   font: inherit;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 6px;
   border: 1px solid rgba(90, 209, 179, 0.6);
   color: #eafff8;
@@ -52,6 +68,11 @@
   opacity: 0.7;
 }
 
+/* Wide enough for "Resume", so the other buttons stay in place when the label changes. */
+.overlay-button-pause {
+  min-width: 80px;
+}
+
 .overlay-answer {
   color: #eafff8;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
@@ -61,14 +82,13 @@
   color: #ffb4a8;
 }
 
-/* The game's score, top right. Updated only when the game posts `game:score`. */
+/* The game's score, below the title. Updated only when the game posts `game:score`. */
 .overlay-score {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 43px;
+  right: 5px;
   padding: 6px 14px;
   border-radius: 6px;
-  font-family: var(--sans);
   font-size: 14px;
   color: #eafff8;
   background-color: rgba(18, 23, 33, 0.78);
@@ -79,4 +99,11 @@
   font-weight: 700;
   color: #ffd166;
   font-variant-numeric: tabular-nums;
+}
+
+/* On a narrow phone the title makes room for the buttons. */
+@media (max-width: 420px) {
+  .overlay-title {
+    font-size: 18px;
+  }
 }

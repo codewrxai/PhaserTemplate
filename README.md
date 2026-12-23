@@ -24,8 +24,8 @@ npm run build      # type-check and build into dist/
 npm run lint
 ```
 
-Open the home page and choose **Open the starter scene**: it opens `UnderConstruction`, the template's static placeholder
-scene — a lit, painted building site with drifting dust, light shafts and a sign that reads "UNDER CONSTRUCTION". It
+Open the home page and choose **PLAY**: it opens `UnderConstruction`, the template's starter scene, a building site with
+drifting dust and a sign that reads "UNDER CONSTRUCTION", the same picture as the BabylonJS starter. It
 has no gameplay: it stands in until your game replaces it. The sample game (move with the arrow keys or WASD and collect
 the gems) is still there at `/play?mode=DefaultGameMode`. In development, `/play?mode=<GameMode>` starts any registered
 game mode.
@@ -40,9 +40,9 @@ game mode.
 |---|---|
 | `src/phaser/system/viewer.tsx` | `BasePhaserViewer`: creates ONE `Phaser.Game` per mount (`Phaser.AUTO`, `Scale.RESIZE`, Arcade Physics), destroys it on teardown |
 | `src/phaser/system/phaser.tsx` | `PhaserSceneViewer`: reads the navigation state, starts the named game mode — a `SceneController` through the toolkit's `ToolkitScene`, a plain `Phaser.Scene` directly — and reports loading to the splash; imports every game mode once |
-| `src/phaser/classes/UnderConstruction.ts` | The static placeholder Home opens: a cover-fitted, normal-mapped, lit and filtered building-site diorama with ambient motion only (no player, no input); WebGL lit, Canvas unlit |
-| `src/phaser/classes/UnderConstructionLayout.ts` | Its Phaser-free helpers: the cover-fit camera, run-time normal maps derived from the art, the sign's homography and the prints' surface model |
-| `public/samples/under-construction/` | The placeholder's generated art (WebP) and `readme.md` with every prompt, to regenerate it |
+| `src/phaser/classes/UnderConstruction.ts` | The starter scene Home opens: a picture of the BabylonJS starter scene with live dust (no player, no input) |
+| `src/phaser/classes/SharpCanvas.ts` | `sharpenCanvas(game)`: draws a game mode at the screen's full resolution, sharp on Retina and phone screens. The scene's size is then in device pixels |
+| `public/samples/under-construction/` | The starter scene's picture (WebP) and a `readme.md` that says how to make it again |
 | `src/phaser/classes/DefaultGameMode.ts` | The sample game (`/play?mode=DefaultGameMode`, and the fallback for an unknown name): a top-down `SceneController` with Arcade Physics, a following camera, a score and pause |
 | `src/phaser/classes/PlayerMover.ts` | The sample's `ScriptComponent`: moves the player from the arrow keys or WASD |
 | `src/phaser/classes/NetworkGameMode.ts`, `NetworkPlayer.ts`, `NetworkSampleConfig.ts`, `NetworkArena.ts` | The networked sample: a Shared (Host / Client, or dedicated) session with one player per tab, in a walled arena |
@@ -58,7 +58,7 @@ game mode.
 
 ## The starter scene
 
-Home's **Under Construction** link opens the starter scene in `public/samples/under-construction/`: the generated art; the scene itself is built in `src/phaser/classes/UnderConstruction.ts`.
+Home's **PLAY** button opens the starter scene in `public/samples/under-construction/`: the picture; the scene itself is built in `src/phaser/classes/UnderConstruction.ts`.
 
 To load it from somewhere else, such as an S3 bucket, copy that folder there and set its address in `.env` (see
 `.env.example`), then restart the dev server or build again:

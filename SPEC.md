@@ -28,8 +28,8 @@ organized and depend on each other._
     once, `import "../classes/DefaultGameMode";`);
   - `system/platform.tsx`, `system/sceneload.ts`;
   - `globals.ts` (engine-free `GameManager`: `import type` only from Phaser; `EventBus` is the toolkit's bus);
-  - `classes/UnderConstruction.ts` (the static "Under Construction" placeholder Home opens — a `SceneController`) and
-    `classes/UnderConstructionLayout.ts` (its Phaser-free cover-fit, normal-map, homography, local-affine and surface-projection helpers);
+  - `classes/UnderConstruction.ts` (the "Under Construction" starter scene Home opens — a `SceneController`) and
+    `classes/SharpCanvas.ts` (`sharpenCanvas`, which draws a game mode at the screen's full resolution);
   - `classes/DefaultGameMode.ts` (the sample game — a `SceneController` — and the Blank Canvas starting point) and
     `classes/PlayerMover.ts` (its player `ScriptComponent`);
   - `mount.tsx` (`PhaserMount`, the SSR-safe lazy mount for other hosts).
@@ -46,10 +46,8 @@ organized and depend on each other._
   (`GAME_ID`, `DEDICATED_SCENE`, `REQUIRED_DEDICATED_FILE`; D1 of plan `starter-game-server-setup`).
 - Assets live in `public/` and are loaded by a scene's `preload()` with Phaser's loader. There is no scene file:
   `sceneUrl` is accepted in the navigation state and ignored. `public/samples/under-construction/` holds the
-  placeholder's painted art (a 2720×1530 backplate and five transparent prop sprites, WebP, about 0.8 MB), the
-  official codewrx logo (`codewrx-logo.svg`, and `codewrx-logo-dark.svg` with dark letters for light surfaces) and a
-  `readme.md` with every image's generation prompt and the logos' source.
-- `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows on every page but `/play`. The four badge files are identical in all starters.
+  starter scene's picture (`under-construction.webp`, 3840×2160, about 0.9 MB) and a `readme.md` that says how to make it again.
+- `src/config/codewrx.ts` holds the codewrx badge settings (`SHOW_CODEWRX_BADGES`, `REMIX_REPOSITORY_URL`); `src/chrome/codewrx-badge.tsx` (with the pure `codewrx-badge-link.ts` and `codewrx-badge.css`) is rendered by `src/app.tsx` after the routes and shows at the bottom center of every page but `/play`: a slim two-part label, 20 px tall with a 44 px tap area; the "codewrx" part has the platform's color (`PLATFORM_COLOR` in `src/chrome/loading.tsx`). The four badge files are identical in all starters.
 - `src/components/SampleOnlineMenu.tsx` is the sample online menu (sign in, save, post a score, buy a test item through
   the Discord Game Client), lazy-loaded by `app.tsx` only when `src/config/game-backend.json` names a game.
 
@@ -101,25 +99,19 @@ delegates). One subsection per system._
     `game:score` `{ score }` once at start and then only when the score changes, pauses / resumes the host scene on
     `game:pause` `{ paused }` (physics, tweens and components stop), answers `demo:ping` with `{ pong: true }`, and
     removes its bus handlers in `destroy`.
-  - `UnderConstruction` (a `SceneController`): the static placeholder Home's **Open the starter scene** button opens —
-    the stand-in a project replaces with its own game. A painted building site in a 1920×1080 design space
-    (backplate, lumber, work light, paint cans, an A-frame sign and a workbench in the foreground), cover-fitted to
-    any viewport and re-fitted on every `resize` (portrait centres on the workbench). The sign's "UNDER
-    CONSTRUCTION" / "Your game is being built here" lettering is set from string constants and drawn as canvas text,
-    line by line, through a homography fitted to the face's measured corners (`computeHomography`, matched at each
-    line's centre by `computeLocalAffine`), so it lies on the face's plane; its texture holds one pixel per screen
-    pixel and is redrawn when the canvas resizes, so the words are never resampled. The codewrx logo is printed where real gear carries a
-    brand — the paint can's band and the bucket (the hard hat stays plain, by the user's choice) — each print stretched over its curved surface between two
-    ellipses fitted to lines painted in the art (`projectSurfacePoint`, `locateSurfacePoint`), cut to the
-    surface's silhouette, shaded by the art beneath it and moving with its prop. On WebGL it is a lit diorama: normal maps derived
-    at run time from each texture's brightness (green-up, `deriveNormalMap`), a warm sun light, two work-light cone
-    lights, lamp glows, light shafts, lit dust particles, bloom, a colour grade, a vignette and a light tilt-shift. Its
-    camera, props and lights hold still; its only motion is the drifting dust, which
-    `prefers-reduced-motion: reduce` slows. It has no player, input
-    or physics, posts no `game:score`, pauses on `game:pause`, answers `demo:ping` with `{ pong: true }`, removes its
-    bus handlers and resize listener in `destroy`, and on Canvas draws the same art unlit and unfiltered.
+  - `UnderConstruction` (a `SceneController`): the starter scene Home's **PLAY** button opens, the stand-in a project
+    replaces with its own game. It shows `under-construction.webp`, a 3840×2160 picture of the BabylonJS starter scene,
+    framed as that scene's camera frames it (full height, centered; a wider screen is filled from side to side, and a
+    narrow one moves just far enough to keep the sign in view). The picture is drawn into a texture of exactly the
+    canvas's size with the browser's high-quality filter, and drawn again on every `resize`. A particle emitter adds about
+    60 drifting dust motes, the only motion; `prefers-reduced-motion: reduce` slows them. It has no player, input or
+    physics, posts no `game:score`, pauses on `game:pause`, answers `demo:ping` with `{ pong: true }`, and removes its
+    handlers in `destroy`. It looks the same on WebGL and Canvas.
+  - `sharpenCanvas(game)` (`SharpCanvas.ts`): makes the canvas one pixel per screen pixel (up to 3 per CSS pixel) while a
+    game mode runs, and returns the function that restores the viewer's `Scale.RESIZE`. `scene.scale.width` / `height` are
+    then device pixels. Only `UnderConstruction` uses it; the sample games keep their CSS-pixel canvas.
 - **Boundaries:** no binary assets in the library classes; assets a game needs go in `public/`
-  (`UnderConstruction`'s art is in `public/samples/under-construction/`).
+  (`UnderConstruction`'s picture is in `public/samples/under-construction/`).
 
 ### Networked sample
 
@@ -297,19 +289,35 @@ relitigate settled choices. Append new entries; supersede rather than delete._
 
 - **Under Construction Home and shared loading screens (2026-12-22):** the six codewrx starters share one landing page and
   one set of loading screens; only the logo and the starter scene differ.
-  - Home (`src/pages/Home.tsx`, `Home.css`) is the same page in all six: the centered platform logo and an "Under
-    Construction" link at the bottom that opens the starter scene. Its click handler is
+  - Home (`src/pages/Home.tsx`, `Home.css`) is the same page in all six: the centered platform logo with the
+    **PLAY** button (`.splash-play`) under it, which opens the starter scene. Its tile has the platform's
+    color (`PLATFORM_COLOR` in `src/chrome/loading.tsx`) and takes the splash orange (`--splash-accent`) under the
+    pointer. BabylonJS and Generic, whose own color is that orange, take purple and navy blue. Its click handler is
     the recipe for starting a game (`navigate('/play', …)`), written for this platform. Nothing else is on the page. A game
     replaces it.
   - `src/chrome/splash.css` is byte-identical in all six and styles both the preloader and the splash. Both draw
     `src/assets/platform-logo.svg` with the `.splash-logo-image` rule (180 × 208 artwork, 150 px wide, centered), so the logo does not
     move when the splash takes over. Change the logo's size or place only in that rule.
   - `index.html` links `splash.css` and marks the /play page (`play-route`), so the page has the splash background before
-    React draws. The splash background is `--splash-background`; the viewer's CSS repeats its color.
-  - The overlay is below the splash (z-index 1002 and 9999).
-  - The starter scene is `public/samples/under-construction/`: the generated art; the scene itself is built in `src/phaser/classes/UnderConstruction.ts`.
+    React draws. The background color is the one part of that look that differs per platform: `--splash-background` in
+    `src/chrome/splash-colors.css`, chosen to suit the logo. `splash.css` imports it and the viewer's CSS uses it.
+  - The overlay is below the splash (z-index 1002 and 9999). `src/chrome/overlay.css` is byte-identical in
+    all six. Top right: `PLATFORM_NAME` (`src/chrome/loading.tsx`), 5 px from both edges; a game puts its own title there.
+    Top left: **Pause / Resume** (posts `game:pause` `{ paused }`) and **Ping** (`demo:ping`), with the answer below.
+  - The starter scene behaves the same on every platform: the camera and lights are still, about 60 dust motes drift slowly
+    up through the sunlight, `game:pause` freezes them, and `demo:ping` is answered, also while paused.
+    The dust is a particle emitter (`src/phaser/classes/UnderConstruction.ts`).
+  - The starter scene is `public/samples/under-construction/`: the picture; the scene itself is built in `src/phaser/classes/UnderConstruction.ts`.
     `src/config/underConstruction.ts` (the same file in all six) builds its URLs. `VITE_UNDER_CONSTRUCTION_URL`, the address of
     a copy of that folder, replaces the local folder. README.md lists the headers such a host must send.
+- **The starter scene is a picture of the BabylonJS one (2026-12-22, supersedes the painted scene of 2026-12-19):** the user
+  asked for the Phaser scene to look exactly like the BabylonJS version. Generated art could only approximate its angles,
+  and lights and filters over it softened it. Phaser draws 2D, so it now shows a 3840×2160 picture taken from the BabylonJS
+  scene with live dust on top. The painted sprites, their normal maps, lights, filters, sign lettering and logo prints,
+  and `UnderConstructionLayout.ts` are gone.
+  - The canvas was also half the screen's resolution on Retina displays, because `Scale.RESIZE` works in CSS pixels.
+    `sharpenCanvas` fixes that per game mode. It is not the viewer's default because it changes `scale.width` / `height`
+    to device pixels, which would halve the apparent size of a game written for CSS pixels.
 
 ## Dependencies  _(current-state — replace/merge)_
 _Runtime and build dependencies with versions, and why each is here. Nothing new
