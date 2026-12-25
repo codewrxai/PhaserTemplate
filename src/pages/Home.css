@@ -32,7 +32,7 @@
 }
 
 /* The PLAY button under the logo: an icon tile in the platform's color (--platform-color, set by Home.tsx) and the
-   word beside it. Under the pointer the tile turns round and takes the splash screen's orange. */
+   word beside it. Under the pointer the tile keeps its shape and takes the splash screen's orange. */
 .splash-play {
   display: inline-flex;
   align-items: center;
@@ -48,7 +48,6 @@
 
   &:hover .splash-play-icon,
   &:focus-visible .splash-play-icon {
-    border-radius: 50%;
     background: var(--splash-accent); /* chrome/splash.css */
   }
 
@@ -66,7 +65,7 @@
   border-radius: 15px;
   color: #ffffff;
   background: var(--platform-color);
-  transition: border-radius 0.18s ease, background-color 0.18s ease;
+  transition: background-color 0.18s ease;
 
   svg {
     width: 17px;
