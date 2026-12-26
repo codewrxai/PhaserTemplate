@@ -35,14 +35,14 @@ function readPercent(progress: LoadProgressMessage): number | null {
  */
 function SplashScreen() {
   const [statusText, setStatusText] = useState<string>("Loading ...");
-  // The bar's whole percent (0-100), or null before the first value: React skips the re-render when it is unchanged.
-  const [progressPercent, setProgressPercent] = useState<number | null>(null);
+  // The bar's whole percent (0-100): React skips the re-render when it is unchanged. Each load mounts a new splash at 0.
+  const [progressPercent, setProgressPercent] = useState<number>(0);
   const [isLifted, setLifted] = useState<boolean>(false);
   const [isRemoved, setRemoved] = useState<boolean>(false);
 
   useEffect(() => {
     /**
-     * Shows a progress message's status line and percent.
+     * Shows a progress message's status line and percent; the bar only ever moves forward.
      * @param data The message data.
      */
     const handleLoadProgress = (data: MessageData): void => {
@@ -50,7 +50,7 @@ function SplashScreen() {
       const progress = data as LoadProgressMessage;
       if (typeof progress.message === "string") setStatusText(progress.message);
       const percent: number | null = readPercent(progress);
-      if (percent != null) setProgressPercent(percent);
+      if (percent != null) setProgressPercent((shownPercent: number) => Math.max(shownPercent, percent));
     };
     /** Fills the bar and starts the fade-out. */
     const handleLoadComplete = (): void => {
@@ -66,7 +66,6 @@ function SplashScreen() {
   }, []);
 
   if (isRemoved) return null;
-  const percent: number | null = progressPercent;
   return (
     <div
       className={isLifted ? "splash splash-hidden" : "splash"}
@@ -82,18 +81,13 @@ function SplashScreen() {
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={percent ?? undefined}
+        aria-valuenow={progressPercent}
         aria-valuetext={statusText}
       >
         <div className="splash-status-text">{statusText}</div>
         <div className="splash-progress">
-          {/* scaled, never resized: a progress update re-lays out nothing. The key gives the determinate bar its own element,
-              so it does not transition in from the indeterminate slide's last position */}
-          <div
-            key={(percent == null) ? "indeterminate" : "determinate"}
-            className={(percent == null) ? "splash-progress-fill splash-progress-indeterminate" : "splash-progress-fill"}
-            style={(percent == null) ? undefined : { transform: `scaleX(${percent / 100})` }}
-          />
+          {/* scaled, never resized: a progress update re-lays out nothing */}
+          <div className="splash-progress-fill" style={{ transform: `scaleX(${progressPercent / 100})` }} />
         </div>
       </div>
     </div>

@@ -3,7 +3,8 @@
 /*
  * The loading screens: the preloader (loading.tsx, while the /play code downloads) and the splash (splash.tsx, while the
  * game loads). Both draw the logo with the same `.splash-logo-image` rule on the same background, so the logo does not
- * move, resize or blink when the splash takes over. This file is identical in every codewrx starter; only the logo image
+ * move, resize or blink when the splash takes over. The preloader shows no progress; the splash's bar starts empty and only
+ * moves forward, so the player sees one continuous load. This file is identical in every codewrx starter; only the logo image
  * and the background color (splash-colors.css) differ. All motion is CSS: no frame loop.
  */
 :root {
@@ -31,6 +32,11 @@
   color: white;
   background-color: var(--splash-background);
   will-change: opacity; /* Own compositor layer from the start, so the fade never re-layers the page */
+}
+
+/* BabylonJS: its own loading screen sits behind the splash with a logo wider than a phone, which gave the page scrollbars. */
+[id^="babylonjsLoadingDiv"] {
+  overflow: hidden;
 }
 
 /* The preloader: fixed to the window, because the viewer that holds the splash is not mounted yet. */
@@ -110,9 +116,14 @@
   text-align: center;
 }
 
+/* One line of fixed height: a long or missing status never moves the bar. */
 .splash-status-text {
-  min-height: 18px;
+  height: 18px;
   margin-bottom: 10px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .splash-progress {
@@ -135,19 +146,7 @@
   transition: transform 0.25s ease-out;
 }
 
-.splash-progress-indeterminate {
-  width: 30%;
-  transform: none; /* not the determinate bar's scaleX(0): visible even when reduced motion stops the slide */
-  animation: splash-progress-slide 1.2s infinite ease-in-out;
-}
-
-@keyframes splash-progress-slide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(340%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .splash, .splash.splash-hidden { transition-duration: 0.01s; transition-delay: 0s; }
   .splash-progress-fill { transition: none; }
-  .splash-progress-indeterminate { animation: none; width: 100%; opacity: 0.4; }
 }
